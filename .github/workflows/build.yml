@@ -1,0 +1,61 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: pwsh
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      CGO_ENABLED: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: go vet .
+      - run: go test -tags sim .
+      - run: go build -trimpath -ldflags "-H windowsgui -w" -o Nitdeck.exe .
+      - name: Pack for the Store
+        run: |
+          mkdir pkg | Out-Null
+          Copy-Item Nitdeck.exe, store/AppxManifest.xml, store/images pkg -Recurse
+          $bin = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe' | Sort-Object FullName)[-1].DirectoryName
+          & "$bin\makeappx.exe" pack /d pkg /p Nitdeck.msix /o
+          if ($LASTEXITCODE) { exit 1 }
+          "BIN=$bin" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nitdeck
+          path: |
+            Nitdeck.exe
+            Nitdeck.msix
+      # The test certificate only exists on this throwaway machine. The uploaded package above stays unsigned.
+      - name: Install the package and start it
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $id = ([xml](Get-Content store/AppxManifest.xml)).Package.Identity
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $id.Publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
+          Export-Certificate $cert -FilePath test.cer | Out-Null
+          Import-Certificate test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Copy-Item Nitdeck.msix test.msix
+          & "$env:BIN\signtool.exe" sign /fd SHA256 /sha1 $cert.Thumbprint test.msix
+          if ($LASTEXITCODE) { exit 1 }
+          Import-Module Appx -UseWindowsPowerShell
+          Add-AppxPackage (Resolve-Path test.msix).Path
+          $family = (Get-AppxPackage $id.Name).PackageFamilyName
+          Start-Process "shell:AppsFolder\$family!Nitdeck"
+          $url = $null
+          for ($i = 0; $i -lt 40 -and -not $url; $i++) {
+            Start-Sleep 1
+            $url = Get-CimInstance Win32_Process | ForEach-Object { if ($_.CommandLine -match '--app=(http://127\.0\.0\.1:\d+)/#([0-9a-f]+)') { $Matches[1], $Matches[2] } } | Select-Object -First 2
+          }
+          if (-not $url) { throw 'The panel did not open' }
+          $s = Invoke-RestMethod "$($url[0])/api/state" -Headers @{ 'X-N' = $url[1] }
+          Get-Process Nitdeck | Select-Object Path
+          "store=$($s.store) repo=$($s.repo) error=$($s.error)"
+          if (-not $s.store -or $s.repo) { throw 'Not running as a Store app' }
