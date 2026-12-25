@@ -187,7 +187,7 @@
     <div class="actions"><button class="btn small hot" id="refreshStart">Start refresh</button></div>
   </details>
   <details class="card"><summary>Windows settings</summary>
-    <div class="row"><h3>Dark theme</h3><input type="checkbox" class="switch" id="dark" aria-label="Dark theme"></div>
+    <div class="row"><h3>Dark theme</h3><input type="checkbox" class="switch" id="dark" aria-label="Dark theme"><button class="btn small" id="darkOpen" data-open="colors" aria-label="Dark theme" hidden>Open</button></div>
     <div class="row"><h3>Hide the taskbar</h3><input type="checkbox" class="switch" id="hideBar" aria-label="Hide the taskbar"></div>
     <div class="row"><h3>Record the panel map</h3><input type="checkbox" class="switch" data-cfg="map" aria-label="Record the panel map"></div>
   </details>
@@ -238,7 +238,7 @@
   <div data-at="general" class="cols">
     <div>
       <div class="card"><h2>App</h2>
-        <div class="setting between"><div><h3>Start with Windows</h3><p class="note">Opens quietly next to the clock.</p></div><input type="checkbox" class="switch" id="auto" aria-label="Start with Windows"></div>
+        <div class="setting between"><div><h3>Start with Windows</h3><p class="note">Opens quietly next to the clock.</p></div><input type="checkbox" class="switch" id="auto" aria-label="Start with Windows"><button class="btn small" id="autoOpen" data-open="startup" aria-label="Start with Windows" hidden>Open</button></div>
         <div class="setting between"><h3>Show shortcut pop-ups</h3><input type="checkbox" class="switch" data-cfg="hud" aria-label="Shortcut pop-ups"></div>
         <div class="setting between"><h3>Show wireless device batteries</h3><input type="checkbox" class="switch" data-cfg="battery" aria-label="Battery display"></div>
         <div class="setting between" id="updateRow"><div><h3>Tell me about new versions</h3><p class="note">Asks GitHub once a day. Never downloads anything by itself.</p></div><input type="checkbox" class="switch" data-cfg="update" aria-label="Tell me about new versions"></div>

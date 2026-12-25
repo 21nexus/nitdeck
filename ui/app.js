@@ -1228,9 +1228,10 @@ function renderSettings() {
   renderDiag();
 }
 $('#tipOk').onclick = async () => {
-  await api('autostart', { on: true });
+  if (S.store) await api('open', { op: 'startup' });
+  else await api('autostart', { on: true });
+  if (!S.store) toast('Nitdeck will start with Windows');
   api('cfg', { cfg: { welcomed: true } });
-  toast('Nitdeck will start with Windows');
 };
 $('#tipNo').onclick = () => api('cfg', { cfg: { welcomed: true } });
 
@@ -1332,6 +1333,8 @@ function render() {
   $('#tip').hidden = silent || release || c.welcomed || S.autostart;
   $('#awayRow').hidden = S.monitors.length < 2;
   $('#dark').checked = S.dark;
+  $('#auto').hidden = $('#dark').hidden = S.store;
+  $('#autoOpen').hidden = $('#darkOpen').hidden = !S.store;
   $('#hideBar').checked = S.barHidden;
   renderCare();
   if (page === 'home') {
