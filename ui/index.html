@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Nitdeck</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="intro" hidden></canvas>
+<div class="app" id="app">
+
+<nav id="nav">
+  <div class="mark" id="mark"></div>
+  <div class="monitor-row"><select id="mon" aria-label="Monitor"></select><button class="icon-btn" id="scan" aria-label="Read the monitor again" title="Read the monitor again"></button></div>
+  <p id="status" role="status"></p>
+  <i id="navMark" aria-hidden="true"></i>
+  <button data-p="home">Home</button>
+  <button data-p="color">Color</button>
+  <button data-p="sound">Sound</button>
+  <button data-p="crosshair">Crosshair</button>
+  <button data-p="care">Screen care</button>
+  <button data-p="settings">Settings</button>
+  <div id="batteries" aria-label="Wireless device batteries"></div>
+</nav>
+
+<header id="head"><h1 id="pageTitle"></h1><div id="headActions"></div></header>
+
+<div id="cards">
+  <div class="modes" id="modes" data-k="home"></div>
+  <div class="looks" id="looks" data-k="color"></div>
+  <div class="presets" id="presets" data-k="crosshair" data-tab="app"></div>
+</div>
+
+<div class="stage" id="stage">
+  <div class="twin" id="twin">
+    <div class="glass"><canvas id="screen" width="960" height="540"></canvas></div>
+    <div class="neck"></div><div class="base"></div>
+  </div>
+  <div class="under" id="under"></div>
+  <div class="tip" id="silent" hidden><p>The monitor isn't answering. Turn on DDC/CI in its menu if it has that option, and plug the cable straight into the graphics card, no adapters.</p><button class="btn hot small" id="silentScan">Read again</button></div>
+  <div class="tip" id="release" hidden><p id="releaseText"></p><button class="btn hot small" data-open="release">Open the download page</button></div>
+  <div class="tip" id="tip" hidden><p>Nitdeck can only remind you if it starts with Windows.</p><button class="btn hot small" id="tipOk">Start with Windows</button><button class="btn small" id="tipNo">Not now</button></div>
+</div>
+
+<main id="main">
+
+<!-- Home -->
+<section id="home">
+  <div class="card"><h2>Picture</h2>
+    <h3>Brightness</h3>
+    <div class="num"><output id="briN">--</output><small id="briM"></small></div>
+    <div class="ramp" id="ramp" role="slider" tabindex="0" aria-label="Brightness"></div>
+    <div class="setting" data-need="con"><h3>Contrast</h3><div class="slider"><input type="range" data-val="con" aria-label="Contrast"><output></output></div></div>
+  </div>
+  <details class="card"><summary>More monitor settings</summary>
+    <div data-need="sharp"><h3>Sharpness</h3><div class="slider"><input type="range" data-val="sharp" aria-label="Sharpness"><output></output></div></div>
+    <div data-need="pic"><h3>Picture mode</h3><div class="seg" data-seg="pic"></div></div>
+    <div data-need="tone"><h3>Color tone</h3><div class="seg" data-seg="tone"></div></div>
+    <div data-need="red"><h3>White balance</h3>
+      <div class="slider rgb r"><input type="range" data-val="red" aria-label="Red"><output></output></div>
+      <div class="slider rgb g"><input type="range" data-val="green" aria-label="Green"><output></output></div>
+      <div class="slider rgb u"><input type="range" data-val="blue" aria-label="Blue"><output></output></div></div>
+    <div data-need="eye"><h3>Eye saver</h3><div class="seg" data-seg="eye"></div></div>
+    <div data-need="be"><h3>Black equalizer</h3><div class="slider"><input type="range" data-val="be" aria-label="Black equalizer"><output></output></div></div>
+    <div data-need="sync"><h3>FreeSync</h3><div class="seg" data-seg="sync"></div></div>
+    <div data-need="light"><h3>Rear light</h3><div class="seg" data-seg="light"></div></div>
+    <div data-need="effect"><h3>Light effect</h3><div class="seg" data-seg="effect"></div></div>
+    <div data-need="color"><h3>Light color</h3><div class="slider"><input type="range" data-val="color" aria-label="Light color"><output></output></div></div>
+    <div class="actions" id="factory"><button class="btn small" data-hold="8">Reset colors to factory</button></div>
+  </details>
+</section>
+
+<!-- Color -->
+<section id="color">
+  <div class="notice" id="colorWarn" role="status" hidden><p id="colorWarnText"></p></div>
+  <div class="card"><div class="between card-head"><h2>Night vision</h2><kbd id="nightKey"></kbd><input type="checkbox" class="switch" id="nightOn" aria-label="Night vision"></div>
+    <div class="setting"><h3>Strength</h3><div class="slider"><input type="range" min="10" max="100" data-cfg="nightPow" data-u="%" aria-label="Night vision strength"><output></output></div></div>
+  </div>
+  <div class="card"><h2>Color</h2>
+    <div class="setting"><h3>Saturation</h3><div class="slider"><input type="range" min="1" max="300" data-curve="sat" aria-label="Saturation"><output></output></div></div>
+    <div class="setting"><h3>Lift the dark</h3><div class="slider"><input type="range" min="0" max="100" data-curve="black" aria-label="Lift the dark"><output></output></div></div>
+    <div class="setting"><h3>Warmth</h3><div class="slider"><input type="range" min="-100" max="100" data-curve="warm" aria-label="Warmth"><output></output></div></div>
+  </div>
+  <details class="card"><summary>All color settings</summary>
+    <div class="seg fill" id="colorTabs"><button data-v="color">Color</button><button data-v="light">Light</button><button data-v="tone">Tone</button></div>
+    <div data-nt="color">
+      <div><h3>Vibrance</h3><div class="slider"><input type="range" min="1" max="200" data-curve="vib" aria-label="Vibrance"><output></output></div></div>
+      <div><h3>Color tone</h3><div class="slider"><input type="range" min="-180" max="180" data-curve="hue" aria-label="Color tone"><output></output></div></div>
+      <div><h3>Reds</h3><div class="slider rgb r"><input type="range" min="1" max="200" data-curve="sr" aria-label="Reds"><output></output></div></div>
+      <div><h3>Greens</h3><div class="slider rgb g"><input type="range" min="1" max="200" data-curve="sg" aria-label="Greens"><output></output></div></div>
+      <div><h3>Blues</h3><div class="slider rgb u"><input type="range" min="1" max="200" data-curve="sb" aria-label="Blues"><output></output></div></div>
+      <h3>Color vision mode</h3><div class="seg" id="vision"><button data-v="0">Normal</button><button data-v="1">Weak red</button><button data-v="2">Weak green</button><button data-v="3">Weak blue</button></div>
+      <p class="note" id="filterNote"></p>
+    </div>
+    <div data-nt="light" hidden>
+      <div><h3>Brightness</h3><div class="slider"><input type="range" min="50" max="150" data-curve="bright" aria-label="Brightness"><output></output></div></div>
+      <div><h3>Gamma</h3><div class="slider"><input type="range" min="50" max="200" data-curve="gamma" aria-label="Gamma"><output></output></div></div>
+      <div><h3>Contrast</h3><div class="slider"><input type="range" min="50" max="150" data-curve="cont" aria-label="Contrast"><output></output></div></div>
+      <div><h3>Highlights</h3><div class="slider"><input type="range" min="-100" max="100" data-curve="high" aria-label="Highlights"><output></output></div></div>
+      <div><h3>Shadows</h3><div class="slider"><input type="range" min="-100" max="100" data-curve="shad" aria-label="Shadows"><output></output></div></div>
+      <div><h3>Deepest blacks</h3><div class="slider"><input type="range" min="0" max="100" data-curve="lift" aria-label="Deepest blacks"><output></output></div></div>
+    </div>
+    <div data-nt="tone" hidden>
+      <div><h3>Green to purple balance</h3><div class="slider"><input type="range" min="-100" max="100" data-curve="tint" aria-label="Green to purple balance"><output></output></div></div>
+      <div><h3>Shadow warmth</h3><div class="slider"><input type="range" min="-100" max="100" data-curve="shw" aria-label="Shadow warmth"><output></output></div></div>
+      <div><h3>Highlight warmth</h3><div class="slider"><input type="range" min="-100" max="100" data-curve="hiw" aria-label="Highlight warmth"><output></output></div></div>
+      <div><h3>Red strength</h3><div class="slider rgb r"><input type="range" min="50" max="150" data-curve="r" aria-label="Red strength"><output></output></div></div>
+      <div><h3>Green strength</h3><div class="slider rgb g"><input type="range" min="50" max="150" data-curve="g" aria-label="Green strength"><output></output></div></div>
+      <div><h3>Blue strength</h3><div class="slider rgb u"><input type="range" min="50" max="150" data-curve="b" aria-label="Blue strength"><output></output></div></div>
+    </div>
+  </details>
+</section>
+
+<!-- Crosshair -->
+<section id="crosshair">
+  <div class="tabs" id="crossTabs" role="tablist"><button role="tab" data-t="app">Drawn by Nitdeck</button><button role="tab" data-t="monitor">Drawn by the monitor</button></div>
+  <div data-tab="app">
+    <div class="card"><div class="between card-head"><h2>Show in game</h2><input type="checkbox" class="switch" id="crossOn" aria-label="Show in game"></div>
+      <p class="note" id="crossNote"></p>
+      <h3>Color</h3><div class="colors" id="crossColors"></div>
+      <div class="actions"><button class="btn small" id="crossTest">Show on the desktop</button></div>
+    </div>
+    <details class="card"><summary>Shape, size, position</summary>
+      <div class="seg" id="shapes"></div>
+      <div class="grid2">
+        <div data-c="len"><h3>Length</h3><div class="slider"><input type="range" min="1" max="40" data-x="len" aria-label="Length"><output></output></div></div>
+        <div data-c="thick"><h3>Thickness</h3><div class="slider"><input type="range" min="1" max="12" data-x="thick" aria-label="Thickness"><output></output></div></div>
+        <div data-c="gap"><h3>Gap</h3><div class="slider"><input type="range" min="0" max="30" data-x="gap" aria-label="Gap"><output></output></div></div>
+        <div data-c="ring"><h3>Ring</h3><div class="slider"><input type="range" min="0" max="60" data-x="ring" aria-label="Ring"><output></output></div></div>
+        <div data-c="dot"><h3>Center dot</h3><div class="slider"><input type="range" min="0" max="14" data-x="dot" aria-label="Center dot"><output></output></div></div>
+        <div data-c="out"><h3>Black outline</h3><div class="slider"><input type="range" min="0" max="4" data-x="out" aria-label="Black outline"><output></output></div></div>
+      </div>
+      <h3>Opacity</h3><div class="slider"><input type="range" min="20" max="100" id="alpha" aria-label="Opacity"><output></output></div>
+      <h3>Position</h3><div class="between"><div class="pad" id="nudge"><button data-d="0,-1" aria-label="Up">▲</button><button data-d="-1,0" aria-label="Left">◀</button><button data-d="0,0">Center</button><button data-d="1,0" aria-label="Right">▶</button><button data-d="0,1" aria-label="Down">▼</button></div><span class="dim" id="offset"></span></div>
+      <h3>Share code</h3><div class="code"><input id="crossCode" spellcheck="false" autocomplete="off" aria-label="Crosshair code"><button class="btn small" id="crossCopy">Copy</button><button class="btn small" id="crossApply">Apply</button></div>
+      <div class="actions"><label class="btn small">Upload your own PNG<input type="file" id="png" accept="image/png" class="sr"></label></div>
+    </details>
+  </div>
+  <div data-tab="monitor" id="aimVar">
+    <div class="card"><h2>Monitor crosshair</h2>
+      <p class="note">The monitor draws it, not the PC, so neither the game nor the anti-cheat can see it.</p>
+      <div class="seg" id="aimSeg"></div>
+      <h3>Position</h3><div class="pad" id="aimPad"><button data-v="0" aria-label="Up">▲</button><button data-v="2" aria-label="Left">◀</button><button data-v="c">Center</button><button data-v="3" aria-label="Right">▶</button><button data-v="1" aria-label="Down">▼</button></div>
+      <div class="setting between"><h3>Turn on automatically in protected games</h3><input type="checkbox" class="switch" id="aimAuto" aria-label="Turn on automatically in protected games"></div>
+    </div>
+  </div>
+  <div data-tab="monitor" id="aimManual">
+    <div class="card"><h2>Monitor crosshair</h2>
+      <p class="note">The monitor draws it, not the PC, so neither the game nor the anti-cheat can see it. It also stays on when Nitdeck is closed. Your monitor won't let it be switched on over the cable, so do it once by hand:</p>
+      <ol class="steps"><li>Press the stick on the back of the monitor.</li><li>Pick the menu icon from the ring.</li><li>From the shortcuts at the top, turn on <b>Virtual Aim Point</b> and pick its color.</li></ol>
+      <div class="actions"><button class="btn small" data-wide>Try it over the cable</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Screen care -->
+<section id="care">
+  <div class="card"><h2>Protection</h2>
+    <div class="setting between"><div><h3>Dim the taskbar</h3><p class="note">Lights up when you point at it.</p></div><input type="checkbox" class="switch" data-cfg="taskbar" aria-label="Dim the taskbar"></div>
+    <div class="setting between"><div><h3>Dim when idle</h3><p class="note">Dims when you're away, waits while a video plays.</p></div><input type="checkbox" class="switch" data-cfg="idle" aria-label="Dim when idle"></div>
+    <div class="setting between"><div><h3>Dim bright areas that stay still</h3><p class="note">So logos and white areas don't leave marks.</p></div><input type="checkbox" class="switch" data-cfg="still" aria-label="Dim bright areas that stay still"></div>
+    <div class="setting between"><div><h3>Focus mode</h3><p class="note">Everything outside the active window gets darker.</p></div><input type="checkbox" class="switch" data-cfg="focus" aria-label="Focus mode"></div>
+    <div class="setting between" id="awayRow"><div><h3>Dim when on the other screen</h3><p class="note">Rests this monitor while the mouse is on another one.</p></div><input type="checkbox" class="switch" data-cfg="away" aria-label="Dim when on the other screen"></div>
+    <div class="setting"><div class="between"><div><h3>Remind me to take a break</h3><p class="note" data-left></p></div><input type="checkbox" class="switch" data-cfg="care" aria-label="Remind me to take a break"></div>
+      <div class="actions" id="breakDue" hidden><button class="btn hot small" data-care="done">I took a break</button><button class="btn small" data-care="snooze">Snooze for 1 hour</button></div></div>
+  </div>
+  <details class="card"><summary>Timing and dimming strength</summary>
+    <h3>Taskbar dimming</h3><div class="slider"><input type="range" min="10" max="100" data-cfg="taskbarLevel" data-u="%" aria-label="Taskbar dimming"><output></output></div>
+    <h3>Idle: after how long</h3><div class="slider"><input type="range" min="1" max="30" data-cfg="idleMinutes" data-u=" min" aria-label="Idle delay"><output></output></div>
+    <h3>Idle dimming</h3><div class="slider"><input type="range" min="30" max="100" data-cfg="idleLevel" data-u="%" aria-label="Idle dimming"><output></output></div>
+    <h3>Still areas: after how long</h3><div class="slider"><input type="range" min="1" max="60" data-cfg="stillMinutes" data-u=" min" aria-label="Still area delay"><output></output></div>
+    <h3>Still area dimming</h3><div class="slider"><input type="range" min="10" max="70" data-cfg="stillLevel" data-u="%" aria-label="Still area dimming"><output></output></div>
+    <h3>Focus dimming</h3><div class="slider"><input type="range" min="10" max="95" data-cfg="focusLevel" data-u="%" aria-label="Focus dimming"><output></output></div>
+    <h3>Other screen: after how long</h3><div class="slider"><input type="range" min="5" max="300" step="5" data-cfg="awaySeconds" data-u=" s" aria-label="Other screen delay"><output></output></div>
+    <h3>Break interval</h3><div class="slider"><input type="range" min="1" max="12" data-cfg="careHours" data-u=" h" aria-label="Break interval"><output></output></div>
+  </details>
+  <details class="card"><summary>Color refresh</summary>
+    <p class="note">Fills the screen with plain colors one after another. It can help with stuck pixels and temporary shadows but won't fix permanent burn-in. For that, use <b>Panel Care, Pixel Refresh</b> in the monitor menu.</p>
+    <div class="refresh-colors" id="refreshColors"></div>
+    <div class="grid2">
+      <div><h3>Each color</h3><div class="slider"><input type="range" min="2" max="60" id="refreshSeconds" aria-label="Time per color"><output></output></div></div>
+      <div><h3>Total</h3><div class="slider"><input type="range" min="1" max="15" id="refreshMinutes" aria-label="Total time"><output></output></div></div>
+    </div>
+    <div class="actions"><button class="btn small hot" id="refreshStart">Start refresh</button></div>
+  </details>
+  <details class="card"><summary>Windows settings</summary>
+    <div class="row"><h3>Dark theme</h3><input type="checkbox" class="switch" id="dark" aria-label="Dark theme"></div>
+    <div class="row"><h3>Hide the taskbar</h3><input type="checkbox" class="switch" id="hideBar" aria-label="Hide the taskbar"></div>
+    <div class="row"><h3>Record the panel map</h3><input type="checkbox" class="switch" data-cfg="map" aria-label="Record the panel map"></div>
+  </details>
+</section>
+
+<!-- Sound -->
+<section id="sound" class="wide">
+  <ol class="chain" id="chain" aria-label="Audio chain status"></ol>
+  <div class="cols mix">
+    <div class="card"><h2>Volume levels</h2><div class="desk" id="desk"></div></div>
+    <div>
+      <div class="tabs" id="mixTabs" role="tablist"><button role="tab" data-m="out">Headphones</button><button role="tab" data-m="in">Microphone</button><button role="tab" data-m="setup">Setup</button></div>
+      <div data-mt="eq" id="eqPanel">
+        <div class="card"><div class="between card-head"><h2 id="eqTitle"></h2><button class="btn small" id="phoneChange">Change</button><label class="eq-switch">Equalizer<input type="checkbox" class="switch" id="eqOn" aria-label="Equalizer"></label></div>
+          <p class="note" id="eqNote"></p>
+          <div class="profiles" id="eqProfiles"></div>
+          <div class="setting"><h3>Effect strength</h3><div class="slider"><input type="range" min="10" max="150" step="5" id="eqPower" aria-label="Effect strength"><output></output></div></div>
+          <div class="setting between" id="swapRow"><div><h3>Switch to footsteps in games</h3><p class="note">Loads the footstep profile when a game opens and Music when it closes.</p></div><input type="checkbox" class="switch" id="swap" aria-label="Switch to footsteps in games"></div>
+        </div>
+        <details class="card"><summary>Adjust by hand</summary>
+          <canvas id="eqc" width="960" height="240" tabindex="0" aria-label="Equalizer curve. Drag the points."></canvas>
+          <p class="note">Drag a point. The wheel changes its width, a double click removes or adds one.</p>
+          <div class="band" id="eqBand" hidden></div>
+          <div class="actions"><button class="btn small" id="eqReset">Reset this profile</button></div>
+          <div class="row"><div><h3>Preamp</h3><p class="note" id="preampNote"></p></div><span class="preamp" id="preamp"></span></div>
+          <div class="row"><h3>Device</h3><select id="eqDev" aria-label="Device"></select></div>
+        </details>
+      </div>
+      <div data-mt="setup">
+        <div class="card"><h2>Equalizer APO</h2><div class="apo" id="apoSteps"></div></div>
+        <div class="card" id="driverBox"><h2>Scarlett driver</h2>
+          <p class="note" id="driverNote"></p>
+          <div class="actions"><button class="btn small" id="usbFix">Turn off USB sleep to stop crackling</button><button class="btn small" id="usbUndo">Undo</button><button class="btn small" data-open="sound">Windows sound settings</button></div>
+        </div>
+        <details class="card"><summary>Config file Nitdeck writes</summary>
+          <pre id="apoText" tabindex="0"></pre>
+          <div class="actions"><button class="btn small" id="apoCopy">Copy</button><button class="btn small" data-open="config">Open the folder</button></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="wide">
+  <div class="tabs" id="settingsTabs" role="tablist"><button role="tab" data-a="general">General</button><button role="tab" data-a="games">Games</button><button role="tab" data-a="keys">Shortcuts</button></div>
+
+  <div data-at="general" class="cols">
+    <div>
+      <div class="card"><h2>App</h2>
+        <div class="setting between"><div><h3>Start with Windows</h3><p class="note">Opens quietly next to the clock.</p></div><input type="checkbox" class="switch" id="auto" aria-label="Start with Windows"></div>
+        <div class="setting between"><h3>Show shortcut pop-ups</h3><input type="checkbox" class="switch" data-cfg="hud" aria-label="Shortcut pop-ups"></div>
+        <div class="setting between"><h3>Show wireless device batteries</h3><input type="checkbox" class="switch" data-cfg="battery" aria-label="Battery display"></div>
+        <div class="setting between" id="updateRow"><div><h3>Tell me about new versions</h3><p class="note">Asks GitHub once a day. Never downloads anything by itself.</p></div><input type="checkbox" class="switch" data-cfg="update" aria-label="Tell me about new versions"></div>
+        <div class="setting between"><h3>Setup guide</h3><button class="btn small" id="guideOpen">Open</button></div>
+        <div class="setting between"><h3>Close Nitdeck completely</h3><button class="btn small" id="quit">Quit Nitdeck</button></div>
+      </div>
+      <details class="card"><summary>Share modes with a friend</summary>
+        <div class="code"><input id="modeCode" spellcheck="false" autocomplete="off" aria-label="Mode code"><button class="btn small" id="modeCopy">Copy</button><button class="btn small" id="modeApply">Apply</button></div>
+        <p class="note">All five of your modes are in this code. It works on other monitors too.</p>
+      </details>
+      <details class="card"><summary>Troubleshooting</summary>
+        <h3>Samsung commands</h3>
+        <p class="note">Samsung doesn't publish these. Nitdeck tests each one on your monitor by writing it and reading it back.</p>
+        <div class="seg" id="samsung"><button data-v="auto">Automatic</button><button data-v="on">On</button><button data-v="off">Off</button></div>
+        <div class="actions"><button class="btn small" data-wide>Try the wide command set</button><button class="btn small" id="narrow">Undo</button></div>
+        <h3>Diagnostics</h3>
+        <pre id="diag" tabindex="0"></pre>
+        <div class="actions"><button class="btn small" id="diagCopy">Copy</button></div>
+      </details>
+    </div>
+    <div>
+      <div class="card"><h2>Appearance</h2>
+        <div class="setting between"><h3>Language</h3><div class="seg" id="lang"><button data-v="en">English</button><button data-v="tr">Türkçe</button></div></div>
+        <div class="setting between"><h3>Accent color</h3><div class="accents" id="accents"></div></div>
+        <div class="setting between"><h3>Animations</h3><input type="checkbox" class="switch" data-cfg="fx" aria-label="Animations"></div>
+      </div>
+      <div class="card"><h2>Monitor</h2>
+        <div class="setting"><h3>Refresh rate</h3><p class="note" id="hzNote"></p><div class="seg" id="hz"></div>
+          <div class="ask" id="hzAsk" hidden><p>Does the picture look right? If you don't confirm, the old rate comes back in 12 seconds.</p><button class="btn hot small" id="hzKeep">Keep this rate</button></div></div>
+        <div class="setting"><div class="between"><h3>Change mode at night</h3><input type="checkbox" class="switch" id="schedOn" aria-label="Change mode at night"></div>
+          <div class="times" id="schedTimes"><label>Start<input type="time" id="schedFrom"></label><label>End<input type="time" id="schedTo"></label><label>Mode<select id="schedMode"></select></label></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div data-at="games" hidden>
+    <div class="notice"><p><b>Nitdeck closes completely when Rust starts.</b> This can't be turned off. Rust doesn't allow programs that help you see in the dark.</p></div>
+    <div class="cols">
+      <div class="card"><h2>Mode per game</h2>
+        <p class="note">While the game is in front its mode is used, and its resolution if you picked one. The old settings come back when you leave.</p>
+        <div class="list" id="rules"></div>
+        <div class="actions"><button class="btn small" data-pick="rule">Add a rule</button></div>
+      </div>
+      <div class="card"><h2>Games that show the Nitdeck crosshair</h2>
+        <p class="note" id="crossAppsNote"></p>
+        <div class="list" id="crossApps"></div>
+        <div class="actions"><button class="btn small" data-pick="app">Add a game</button></div>
+      </div>
+    </div>
+    <details class="card"><summary>Protected games</summary>
+      <p class="note" id="guardNote"></p>
+      <div class="find"><input id="gameSearch" type="search" placeholder="Search games" aria-label="Search games"><button class="btn small" data-pick="guard">Add a game</button></div>
+      <div class="list" id="games"></div>
+      <p class="note">Nitdeck never touches a game's memory, files or process. It doesn't press keys, move the mouse or listen to your keyboard. Game makers don't publish lists of allowed programs, so nobody can promise zero risk.</p>
+    </details>
+  </div>
+
+  <div data-at="keys" hidden><div class="card"><h2>Shortcuts</h2><p class="note">Click a shortcut, then press the new keys.</p><div class="list" id="keys"></div></div></div>
+</section>
+</main>
+</div>
+
+<dialog id="picker"><h1 id="pickerTitle"></h1><p class="note">Start the game, then come back here. Open windows are listed.</p><div class="list" id="pickerList"></div><div class="code"><input id="pickerExe" placeholder="game.exe" aria-label="Program name"><button class="btn small" id="pickerAdd">Add</button></div><div class="actions"><button class="btn" id="pickerClose">Close</button></div></dialog>
+<dialog id="phoneDlg"><h1>Choose your headphones</h1><p class="note">Measurements of 6,000 headphones ship with Nitdeck, no internet needed. Typos are fine.</p><div id="phoneFind"></div><div class="actions"><button class="btn" id="phoneClose">Close</button></div></dialog>
+<dialog id="guide"><div class="between"><h1 id="guideTitle"></h1><span class="dim" id="guideStep"></span></div><div id="guideBody"></div><div class="actions"><button class="btn" id="guideBack">Back</button><button class="btn hot" id="guideNext">Next</button></div></dialog>
+<dialog id="modeDlg"><form method="dialog"><h1>Edit mode</h1><p class="note">Saving replaces this mode with what's on your screen now.</p><input id="modeName" maxlength="14" aria-label="Mode name"><div class="actions"><button class="btn" value="ok">Rename</button><button class="btn hot" value="save">Save current settings</button><button class="btn" value="no" formnovalidate>Cancel</button></div></form></dialog>
+<dialog id="lookDlg"><form method="dialog"><h1>Look name</h1><input id="lookName" maxlength="18" aria-label="Look name"><div class="actions"><button class="btn hot" value="ok">Save</button><button class="btn" value="no" formnovalidate>Cancel</button></div></form></dialog>
+<div id="toast" role="alert"></div>
+<div id="test" hidden></div>
+<div id="closed" hidden><div id="closedLogo"></div><h1>Nitdeck is closed</h1><p>Open Nitdeck again from the desktop and close this window.</p></div>
+<script src="lang.js"></script>
+<script src="logo.js"></script>
+<script src="draw.js"></script>
+<script src="mixer.js"></script>
+<script src="color.js"></script>
+<script src="app.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>
