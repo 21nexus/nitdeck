@@ -1,5 +1,5 @@
 #pragma code_page(65001)
-1 ICON "../assets/n.ico"
+1 ICON "../assets/nitdeck.ico"
 1 24 "nitdeck.manifest"
 1 VERSIONINFO
 FILEVERSION 4,0,0,0
