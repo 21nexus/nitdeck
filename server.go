@@ -50,7 +50,7 @@ func (a *app) state(w http.ResponseWriter, msg string) {
 	}
 	for _, g := range slices.Concat(knownGames, a.cfg.Extra) {
 		_, on := a.cfg.guarded(g.Exe)
-		games = append(games, map[string]any{"exe": g.Exe, "name": g.Name, "kind": g.Kind, "lock": g.Lock, "note": g.Note, "user": g.User, "on": on})
+		games = append(games, map[string]any{"exe": g.Exe, "name": g.Name, "kind": g.Kind, "lock": g.Lock, "user": g.User, "on": on})
 	}
 	codes := []string{}
 	for c := range parseCaps(a.cfg.Caps[m.ID]) {
@@ -115,7 +115,7 @@ func (a *app) do(op string, q *req) error {
 	case "mix": // headphone and microphone profiles
 		var m mixer
 		if json.Unmarshal(q.Mix, &m) != nil {
-			return errors.New("Invalid mixer setting")
+			return errors.New("Invalid sound setting")
 		}
 		a.mu.Lock()
 		m = m.fix()
@@ -193,8 +193,6 @@ func (a *app) do(op string, q *req) error {
 		if q.On {
 			startCare(c)
 		}
-	case "battery":
-		readBatteries()
 	case "crackle":
 		return setUsbSuspend(q.On)
 	case "open":

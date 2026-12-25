@@ -1,6 +1,8 @@
+<img src="images/logo.svg" width="72" alt="Nitdeck logo">
+
 # Nitdeck
 
-I have a Samsung G6 OLED. I didn't want burn-in, I was tired of opening the monitor menu every time I switched games, and my headphone EQ lived in yet another program. So I put all of that in one app.
+I have an OLED monitor. I didn't want burn-in, I was tired of opening the monitor menu every time I switched games, and my headphone EQ lived in yet another program. So I put all of that in one app.
 
 It runs on Windows 10 and 11. One exe, nothing to install. The app is in English and Turkish.
 
@@ -16,7 +18,7 @@ For sound you pick your headphones from a list of about 6,000 models, and Nitdec
 
 There's a crosshair as well.
 
-Brightness and contrast should work on most monitors that have DDC/CI turned on. I made this with a G61SD on my desk, so if something is wrong on yours, please open an issue.
+It isn't made for one monitor. Dimming and color happen in Windows, so they work on any OLED. Brightness and contrast go through DDC/CI, which most monitors have, but you may need to turn it on in the monitor menu. A few extra settings only show up on Samsung monitors. The only OLED I can test on is a G61SD, so if something is wrong on yours, please open an issue.
 
 ![Screen care page](images/screen-care.png)
 

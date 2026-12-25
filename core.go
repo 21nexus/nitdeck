@@ -11,7 +11,6 @@ type rect struct{ L, T, R, B int32 }
 func (r rect) w() int32    { return r.R - r.L }
 func (r rect) h() int32    { return r.B - r.T }
 func (r rect) empty() bool { return r.R <= r.L || r.B <= r.T }
-func (r rect) area() int64 { return int64(max(0, r.w())) * int64(max(0, r.h())) }
 func (r rect) inter(o rect) rect {
 	return rect{max(r.L, o.L), max(r.T, o.T), min(r.R, o.R), min(r.B, o.B)}
 }
@@ -86,10 +85,10 @@ func parseCaps(s string) map[byte][]byte {
 }
 
 type edid struct {
-	Maker      string `json:"maker"`
-	Product    int    `json:"product"`
-	Name       string `json:"name"`
-	Year, Week int
+	Maker   string `json:"maker"`
+	Product int    `json:"product"`
+	Name    string `json:"name"`
+	Year    int    `json:"year"`
 }
 
 func parseEDID(e []byte) edid {
@@ -106,9 +105,6 @@ func parseEDID(e []byte) edid {
 	d.Product = int(e[11])<<8 | int(e[10])
 	if e[17] > 0 {
 		d.Year = 1990 + int(e[17])
-	}
-	if e[16] > 0 && e[16] <= 54 {
-		d.Week = int(e[16])
 	}
 	for o := 54; o+18 <= len(e) && o <= 108; o += 18 {
 		if e[o] == 0 && e[o+1] == 0 && e[o+2] == 0 && e[o+3] == 0xFC {

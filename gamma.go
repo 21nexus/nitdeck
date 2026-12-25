@@ -78,7 +78,6 @@ func restoreCurves() {
 	curveMu.Lock()
 	defer curveMu.Unlock()
 	for dev, r := range curveOrig {
-		r := r
 		gammaDC(dev, func(dc uintptr) bool { return uint32(call(gdi32, "SetDeviceGammaRamp", dc, p(&r))) != 0 })
 	}
 	curveOrig = map[string][3][256]uint16{}

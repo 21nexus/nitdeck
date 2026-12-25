@@ -131,7 +131,7 @@ func mkEDID(maker string, prod int, name string) []byte {
 }
 func v(cur, max uint32) *simVCP { return &simVCP{cur, max} }
 func simVendor(light bool) map[byte]*simVCP {
-	m := map[byte]*simVCP{0x0A: v(0, 2), 0x2D: v(3, 9), 0x2F: v(5, 10), 0xE4: v(0, 1), 0xF2: v(0x11, 1), 0xED: v(0, 7), 0xE2: v(1<<12, 0)}
+	m := map[byte]*simVCP{0x0A: v(0, 2), 0x2D: v(3, 9), 0x2F: v(5, 10), 0xE4: v(0, 1), 0xF2: v(0x11, 1), 0xED: v(0, 7)}
 	if light {
 		m[0xF8], m[0xF9], m[0xFA] = v(1, 1), v(3, 5), v(6, 47)
 	}
@@ -943,9 +943,6 @@ func callErr(d dll, name string, a ...any) (uintptr, uint32) {
 				x.cur = val
 				if code == 0x2D { // the picture mode resets colors and sharpness
 					m.vcp[0x16].cur, m.vcp[0x18].cur, m.vcp[0x1A].cur, m.vcp[0x87].cur = 50, 50, 50, 10
-				}
-				if code == 0xE2 {
-					x.cur = 1<<12 | val&1
 				}
 			}
 			return 1, 0

@@ -108,11 +108,13 @@ func (a *app) setHz(hz int) error {
 	a.mu.Lock()
 	a.hzWait = hz
 	a.mu.Unlock()
-	time.AfterFunc(12*time.Second, func() {
+	time.AfterFunc(12*time.Second/time.Duration(speed), func() {
 		safe(func() {
 			a.mu.Lock()
 			wait := a.hzWait == hz
-			a.hzWait = 0
+			if wait {
+				a.hzWait = 0
+			}
 			a.mu.Unlock()
 			if wait {
 				call(user32, "ChangeDisplaySettingsExW", wp(m.Dev), 0, 0, 0, 0)

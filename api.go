@@ -46,22 +46,6 @@ func newGuid(s string) *guid {
 	return &g
 }
 
-// pwstr reads a zero-terminated string handed out by Windows.
-func pwstr(q unsafe.Pointer) string {
-	if q == nil {
-		return ""
-	}
-	var u []uint16
-	for i := 0; i < 4096; i++ {
-		c := *(*uint16)(unsafe.Add(q, i*2))
-		if c == 0 {
-			break
-		}
-		u = append(u, c)
-	}
-	return string(utf16.Decode(u))
-}
-
 func wide(s string) []uint16     { return append(utf16.Encode([]rune(s)), 0) }
 func wp(s string) unsafe.Pointer { return unsafe.Pointer(&wide(s)[0]) }
 func narrow(b []uint16) string {

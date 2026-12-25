@@ -31,8 +31,6 @@ var features = []feature{
 	{Key: "red", Code: 0x16},
 	{Key: "green", Code: 0x18},
 	{Key: "blue", Code: 0x1A},
-	{Key: "input", Code: 0x60, List: true, NoVerify: true, Wait: 800 * time.Millisecond},
-	{Key: "lang", Code: 0xCC, Max: 0x25, Wait: 200 * time.Millisecond},
 	{Key: "pic", Code: 0x2D, Max: 9, Vendor: true, Rescan: true, Wait: 300 * time.Millisecond},
 	{Key: "eye", Code: 0x0A, Max: 2, Vendor: true, Rescan: true, Wait: 300 * time.Millisecond},
 	{Key: "be", Code: 0x2F, Max: 10, Vendor: true},
@@ -41,7 +39,6 @@ var features = []feature{
 	{Key: "light", Code: 0xF8, Max: 1, Vendor: true, NoVerify: true},
 	{Key: "effect", Code: 0xF9, Max: 5, Vendor: true},
 	{Key: "color", Code: 0xFA, Max: 47, Vendor: true},
-	{Key: "pip", Code: 0xE2, Max: 17, Vendor: true, NoVerify: true, Wait: 1300 * time.Millisecond},
 }
 var featByKey = func() map[string]feature {
 	m := map[string]feature{}
@@ -444,8 +441,6 @@ func readOne(m monitor, f feature, opts []byte, listed bool) (value, bool) {
 		}
 		if len(v.Opts) == 0 {
 			switch {
-			case f.Key == "input" && m.Model != "":
-				v.Opts = []uint32{0x0F, 0x11, 0x12}
 			case f.Key == "tone" && m.Samsung && v.V <= 4:
 				v.Opts = []uint32{0, 1, 2, 3, 4}
 			default:
@@ -460,12 +455,6 @@ func readOne(m monitor, f feature, opts []byte, listed bool) (value, bool) {
 		v.Off, v.V = cur&0xF == 0xD, cur&1
 	case "light":
 		v.V = cur & 1
-	case "pip":
-		if cur>>12&1 == 0 {
-			return value{}, false // no PIP on this model
-		}
-	case "lang":
-		v.V &= 0xFF
 	}
 	return v, true
 }

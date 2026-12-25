@@ -128,13 +128,13 @@ func autoAim(on bool) {
 }
 
 type view struct {
-	now, input, idle        uint32
-	cur                     point
-	fg                      uintptr
-	exe                     string
-	rc                      rect
-	desktop, shell, full    bool
-	guarded, onMon, onOther bool
+	now, input, idle     uint32
+	cur                  point
+	fg                   uintptr
+	exe                  string
+	rc                   rect
+	desktop, shell, full bool
+	guarded, onMon       bool
 }
 
 var shellClasses = map[string]bool{"Shell_TrayWnd": true, "Shell_SecondaryTrayWnd": true, "Windows.UI.Core.CoreWindow": true,

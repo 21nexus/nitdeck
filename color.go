@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strconv"
 	"sync"
-	"time"
 	"unsafe"
 )
 
@@ -320,13 +319,12 @@ func (c careCfg) fix() careCfg {
 }
 
 var care struct {
-	on     bool
-	cfg    careCfg
-	from   uint32
-	shown  int
-	rc     rect
-	px     []byte
-	ending time.Time
+	on    bool
+	cfg   careCfg
+	from  uint32
+	shown int
+	rc    rect
+	px    []byte
 }
 
 func startCare(c careCfg) {

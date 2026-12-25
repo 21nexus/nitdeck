@@ -20,14 +20,13 @@ type simVol struct {
 	mute int32
 }
 type simObj struct {
-	kind, dev string // enum, dev, vol, meter, client, mgr, list, ctl, ctl2, app
+	kind, dev string // enum, dev, vol, meter, mgr, list, ctl, ctl2, app
 	ref       int
 }
 
 var ss = struct {
 	mu    sync.Mutex
 	live  map[*simObj]bool
-	mem   map[unsafe.Pointer][]uint16
 	vol   map[string]*simVol
 	gone  map[string]bool // unplugged device
 	nvOn  bool
@@ -38,7 +37,7 @@ var ss = struct {
 	hidOp int
 	es    uint32
 	apps  []string
-}{live: map[*simObj]bool{}, mem: map[unsafe.Pointer][]uint16{}, vol: map[string]*simVol{}, gone: map[string]bool{}}
+}{live: map[*simObj]bool{}, vol: map[string]*simVol{}, gone: map[string]bool{}}
 
 const (
 	gOut   = "{11111111-aaaa-4bbb-8ccc-000000000001}"
@@ -88,11 +87,6 @@ func elevate(exe, args string) {
 	sim.mu.Unlock()
 }
 
-// floatFormat is 32-bit float at the given rate and channel count.
-func floatFormat(rate, ch int, mask [2]uint16) *waveFmt {
-	al := uint16(ch * 4)
-	return &waveFmt{Tag: 0xFFFE, Ch: uint16(ch), Rate: uint32(rate), Avg: uint32(rate) * uint32(al), Align: al, Bit: 32, Extra: 22, Valid: 32, Mask: mask, Sub: *newGuid("{00000003-0000-0010-8000-00AA00389B71}")}
-}
 func newObj(kind, dev string) *simObj {
 	o := &simObj{kind: kind, dev: dev, ref: 1}
 	ss.live[o] = true
@@ -131,24 +125,14 @@ func comCall(q unsafe.Pointer, i int, a ...any) uint32 {
 	}
 	iid := func(k int) guid { return *at[guid](a[k]) }
 	switch fmt.Sprint(o.kind, i) {
-	case fmt.Sprint("enum", enDefault):
-		if num(a[0]) == 0 {
-			give(a[2], newObj("dev", "{0.0.0.00000000}."+gOut))
-		} else {
-			give(a[2], newObj("dev", "{0.0.1.00000000}."+gMic))
-		}
 	case fmt.Sprint("enum", enDevice):
 		s := str(a[0])
 		if g := strings.Index(s, "}.{"); g < 0 || ss.gone[s[g+2:]] {
 			return 0x80070490
 		}
 		give(a[1], newObj("dev", s))
-	case fmt.Sprint("dev", devGetID):
-		u := wide(o.dev)
-		ss.mem[unsafe.Pointer(&u[0])] = u
-		*at[unsafe.Pointer](a[0]) = unsafe.Pointer(&u[0])
 	case fmt.Sprint("dev", devActivate):
-		k := map[guid]string{*iidVolume: "vol", *iidMeter: "meter", *iidClient: "client", *iidSessMgr: "mgr"}[iid(0)]
+		k := map[guid]string{*iidVolume: "vol", *iidMeter: "meter", *iidSessMgr: "mgr"}[iid(0)]
 		if k == "" {
 			return 0x80004002
 		}
@@ -203,16 +187,6 @@ func comCall(q unsafe.Pointer, i int, a ...any) uint32 {
 			return 0
 		}
 		return 1
-	case fmt.Sprint("client", cliFormat):
-		ch, mask := 2, [2]uint16{3, 0}
-		if strings.HasSuffix(o.dev, gMic) {
-			ch, mask = 4, [2]uint16{0x33, 0}
-		}
-		f := floatFormat(48000, ch, mask)
-		u := make([]uint16, 20)
-		*(*waveFmt)(unsafe.Pointer(&u[0])) = *f
-		ss.mem[unsafe.Pointer(&u[0])] = u
-		*at[unsafe.Pointer](a[0]) = unsafe.Pointer(&u[0])
 	default:
 		panic(fmt.Sprint("COM call missing from the simulation: ", o.kind, " ", i))
 	}
@@ -295,12 +269,6 @@ func simExtra(d dll, name string, a []any) (r uintptr, ok bool) {
 			return 0x80040154, true
 		}
 		give(a[4], newObj("enum", ""))
-	case "CoTaskMemFree":
-		q := a[0].(unsafe.Pointer)
-		if ss.mem[q] == nil {
-			panic("CoTaskMemFree: unknown memory")
-		}
-		delete(ss.mem, q)
 	case "SetThreadExecutionState":
 		ss.es = uint32(num(a[0]))
 	case "MagSetFullscreenColorEffect":

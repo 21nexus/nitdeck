@@ -11,7 +11,6 @@ type game struct {
 	Name string `json:"name"`
 	Kind string `json:"kind"`
 	Lock bool   `json:"lock"` // protection can't be turned off
-	Note string `json:"note,omitempty"`
 	User bool   `json:"user"`
 }
 

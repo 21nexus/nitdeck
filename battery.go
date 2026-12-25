@@ -24,7 +24,6 @@ type battery struct {
 var batt struct {
 	sync.Mutex
 	list []battery
-	at   time.Time
 	busy bool
 }
 
@@ -324,7 +323,7 @@ func readBatteries() {
 	if len(out) != len(old) {
 		logf("wireless devices: %d", len(out))
 	}
-	batt.list, batt.at, batt.busy = out, now, false
+	batt.list, batt.busy = out, false
 	batt.Unlock()
 }
 func batteries() []battery {

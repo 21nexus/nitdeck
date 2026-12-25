@@ -114,7 +114,7 @@ func TestStrips(t *testing.T) {
 	if want := []string{"out:Headphones (Scarlett Solo 4th Gen)", "app:Discord", "app:Roblox", "app:Spotify", "app:Windows", "in:Analogue 1 + 2 (Scarlett Solo 4th Gen)"}; !slices.Equal(names, want) {
 		t.Fatal(names)
 	}
-	if l[0].Rate != 48000 || !l[0].Def || l[0].Vol != 72 || l[0].Peak <= 0 || l[5].Ch != 4 {
+	if l[0].Vol != 72 || l[0].Peak <= 0 {
 		t.Errorf("%+v", l[0])
 	}
 	if err := writeStrip("spotify.exe", 31, false); err != nil {
@@ -434,11 +434,11 @@ func TestMixAuto(t *testing.T) {
 		t.Error("in game", preset())
 	}
 	a.mu.Lock()
-	a.cfg.Mix.Out.load("correction")
+	a.cfg.Mix.Out.load("step_max")
 	a.mu.Unlock()
 	// a manual choice must stay while the game runs
 	step(view{exe: "game.exe", full: true})
-	if preset() != "correction" {
+	if preset() != "step_max" {
 		t.Error("manual choice overwritten")
 	}
 	step(view{exe: "chrome.exe", full: true}) // a full screen video is not a game

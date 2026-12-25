@@ -18,10 +18,10 @@ var glyphPNG []byte
 //go:embed assets/glyphs.json
 var glyphJSON []byte
 
-//go:embed assets/n96.png
-var nPNG []byte
+//go:embed assets/logo.png
+var logoPNG []byte
 
-//go:embed assets/n32.png
+//go:embed assets/icon32.png
 var iconPNG []byte
 
 // The on-screen notice. Shows what a hotkey changed, bottom center, for a moment. Never drawn over a full
@@ -37,7 +37,7 @@ var hudArt struct {
 	sync.Once
 	atlas *image.Gray
 	fonts map[string]glyphs
-	n     image.Image
+	logo  image.Image
 }
 
 func loadArt() {
@@ -53,7 +53,7 @@ func loadArt() {
 			hudArt.atlas = g
 		}
 		json.Unmarshal(glyphJSON, &hudArt.fonts)
-		hudArt.n, _ = png.Decode(bytes.NewReader(nPNG))
+		hudArt.logo, _ = png.Decode(bytes.NewReader(logoPNG))
 	})
 }
 
@@ -130,15 +130,12 @@ func drawHud(label, val string, frac float64, accent string) *board {
 	acc := rgb{float64(v>>16&255) / 255, float64(v>>8&255) / 255, float64(v&255) / 255}
 	b := newBoard(hudW, hudH)
 	b.box(4, 4, hudW-8, hudH-8, 28, rgb{.055, .058, .066}, .96)
-	if hudArt.n != nil { // red parts of n96.png take the accent color, white parts stay white
-		r := hudArt.n.Bounds()
+	if l := hudArt.logo; l != nil { // only the shape is in the file, the color is the accent
+		r := l.Bounds()
 		for y := 0; y < r.Dy(); y++ {
 			for x := 0; x < r.Dx(); x++ {
-				q, g, _, al := hudArt.n.At(r.Min.X+x, r.Min.Y+y).RGBA()
-				if q > 0 {
-					t := float64(g) / float64(q)
-					b.over(48+x, (hudH-r.Dy())/2+y, rgb{acc.r + (cHot.r-acc.r)*t, acc.g + (cHot.g-acc.g)*t, acc.b + (cHot.b-acc.b)*t}, float64(al)/65535)
-				}
+				_, _, _, al := l.At(r.Min.X+x, r.Min.Y+y).RGBA()
+				b.over(52+x, (hudH-r.Dy())/2+y, acc, float64(al)/65535)
 			}
 		}
 	}

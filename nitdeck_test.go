@@ -95,14 +95,15 @@ func TestCore(t *testing.T) {
 		t.Error("truncated text")
 	}
 	m := rect{0, 0, 2560, 1440}
+	area := func(r rect) int64 { return int64(max(0, r.w())) * int64(max(0, r.h())) }
 	for _, w := range []rect{{100, 100, 900, 700}, {-8, -8, 1280, 1448}, m, {3000, 0, 4000, 900}} {
-		s := w.inter(m).area()
+		s := area(w.inter(m))
 		for _, r := range focusRects(m, w) {
 			if !r.empty() {
-				s += r.area()
+				s += area(r)
 			}
 		}
-		if s != m.area() {
+		if s != area(m) {
 			t.Error("focus area", w, s)
 		}
 	}
@@ -149,12 +150,12 @@ func TestScanModels(t *testing.T) {
 	if m.Model != "G61SD" || !m.Samsung || m.MaxHz != 240 || m.Hz != 60 || m.HDR != 1 || m.Edid.Year != 2024 {
 		t.Errorf("%+v", m)
 	}
-	for _, k := range []string{"bri", "con", "sharp", "tone", "red", "green", "blue", "input", "lang"} {
+	for _, k := range []string{"bri", "con", "sharp", "tone", "red", "green", "blue"} {
 		if _, ok := a.vals[k]; !ok {
 			t.Error("missing", k)
 		}
 	}
-	for _, k := range []string{"pic", "be", "aim", "sync", "eye", "light", "pip"} {
+	for _, k := range []string{"pic", "be", "aim", "sync", "eye", "light"} {
 		if _, ok := a.vals[k]; ok {
 			t.Error("a missing setting showed up", k)
 		}
@@ -559,6 +560,13 @@ func TestHz(t *testing.T) {
 	}
 	if a.keepHz() == nil {
 		t.Error("second confirm")
+	}
+	a.setHz(144)
+	time.Sleep(60 * time.Millisecond)
+	a.setHz(120)
+	time.Sleep(300 * time.Millisecond) // both timers have run out
+	if sim.mons[0].hz != 240 {
+		t.Error("an unconfirmed rate stayed", sim.mons[0].hz)
 	}
 }
 

@@ -46,8 +46,8 @@ type mixer struct {
 }
 
 var stepPresets = []string{"footstep", "step_open", "step_max"}
-var outPresets = append([]string{"music", "correction", "flat"}, stepPresets...)
-var inPresets = []string{"mic_broadcast", "mic_natural", "mic_bright", "mic_phone"}
+var outPresets = append([]string{"music"}, stepPresets...)
+var inPresets = []string{"mic_broadcast", "mic_natural", "mic_bright"}
 
 // Footsteps: pulls back explosions and engine rumble, brings up 1-4 kHz where steps and rustling sit.
 // The 8 kHz peak of the DT 990 is cut, otherwise the raised treble gets tiring.
@@ -96,8 +96,6 @@ func micBands(name string) []eqBand {
 		return []eqBand{{true, "HP", 80, 0, 0}, {true, "PK", 200, -3, 0.9}, {true, "PK", 450, -2, 1.2}, {true, "PK", 3000, 2, 1.5}, {true, "HSC", 8000, 1.5, 0.7}}
 	case "mic_bright":
 		return []eqBand{{true, "HP", 110, 0, 0}, {true, "PK", 250, -4, 1.0}, {true, "PK", 4000, 4, 1.3}, {true, "HSC", 9000, 3, 0.7}}
-	case "mic_phone":
-		return []eqBand{{true, "HP", 350, 0, 0}, {true, "LP", 3200, 0, 0}, {true, "PK", 1500, 4, 1.0}}
 	default: // mic_natural
 		return []eqBand{{true, "HP", 80, 0, 0}}
 	}
@@ -107,8 +105,6 @@ func micBands(name string) []eqBand {
 func factory(name, phone string) []eqBand {
 	var step []eqBand
 	switch name {
-	case "correction":
-		return phoneBands(phone)
 	case "music":
 		return append(phoneBands(phone), eqBand{true, "LSC", 70, 2, 0.70}, eqBand{true, "PK", 2600, 1, 0.90})
 	case "footstep":
@@ -226,7 +222,7 @@ func (m mixer) apoText(devs []audioDev) string {
 	var b strings.Builder
 	b.WriteString("# Written by Nitdeck. Don't edit, it gets overwritten.\n")
 	if !m.On {
-		b.WriteString("# Mixer is off\n")
+		b.WriteString("# Equalizer is off\n")
 		return b.String()
 	}
 	for _, x := range []struct {
@@ -295,7 +291,10 @@ func (a *app) writeAPO() error {
 		return errors.New("Windows won't allow writing to the Equalizer APO folder. Press \"Allow writing\" on the Sound page.")
 	}
 	cfg := filepath.Join(dir, "config.txt")
-	cur, _ := os.ReadFile(cfg)
+	cur, err := os.ReadFile(cfg)
+	if err != nil && !os.IsNotExist(err) { // writing now would wipe what the user has in there
+		return fmt.Errorf("Couldn't update config.txt: %v", err)
+	}
 	if !containsLine(cur, "Include: nitdeck.txt") {
 		nc := cur
 		if len(nc) > 0 && nc[len(nc)-1] != '\n' {
