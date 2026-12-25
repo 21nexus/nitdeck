@@ -26,7 +26,9 @@ These were taken in test mode with a fake monitor, so some of the numbers aren't
 
 ## Download
 
-There's no exe yet. I'll put one in Releases when I'm done testing 4.0. If you don't want to wait, install Go 1.22 or newer and build it yourself:
+Get `Nitdeck.exe` from the [latest release](https://github.com/21nexus/nitdeck/releases/latest) and run it. It isn't signed, so Windows may show a warning the first time.
+
+You can also build it yourself with Go 1.22 or newer:
 
 ```
 go build -trimpath -ldflags "-H windowsgui -w" -o Nitdeck.exe .
