@@ -83,6 +83,7 @@ b {
 .note {
   font-size: 13px;
   max-width: 66ch;
+  text-wrap: pretty;
 }
 .note b {
   color: var(--text);
@@ -148,6 +149,9 @@ nav {
   grid-area: 2/2/3/-1;
   padding: 20px 32px 0;
 }
+.app #cards:not(:has(> :not([hidden]))) {
+  padding: 0;
+}
 .stage {
   grid-area: 3/2;
   position: relative;
@@ -196,13 +200,12 @@ section.on {
 
 /* Menu */
 .mark {
-  width: 88px;
-  margin: 0 0 20px 8px;
+  width: 44px;
+  margin: 0 0 24px 12px;
 }
 .logo {
   display: block;
   width: 100%;
-  overflow: visible;
 }
 .monitor-row {
   display: flex;
@@ -237,7 +240,7 @@ section.on {
 #status {
   display: flex;
   gap: 8px;
-  margin: 8px 8px 20px;
+  margin: 8px 12px 20px;
   font-size: 13px;
   line-height: 20px;
   color: var(--dim);
@@ -438,6 +441,11 @@ summary::after {
 .btn.small {
   padding: 5px 14px;
   font-size: 13px;
+  line-height: 20px;
+}
+.code .btn,
+.find .btn {
+  height: 36px;
 }
 .btn.hot,
 .btn.on {
@@ -484,6 +492,7 @@ input:disabled {
 .seg button {
   padding: 5px 12px;
   font-size: 13px;
+  line-height: 20px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--s2);
@@ -498,6 +507,11 @@ input:disabled {
 .seg button.on {
   background: var(--accbg);
   border-color: var(--acc);
+}
+.seg + .note,
+.code + .note,
+.actions + .row {
+  margin-top: 8px;
 }
 .seg.fill {
   display: grid;
@@ -682,6 +696,7 @@ input[type='range']:active::-webkit-slider-thumb {
   align-items: center;
   gap: 8px;
   margin-top: 20px;
+  width: 100%;
   max-width: 620px;
   padding: 12px 12px 12px 16px;
   background: var(--s1);
@@ -690,6 +705,7 @@ input[type='range']:active::-webkit-slider-thumb {
   font-size: 13px;
 }
 .tip p {
+  flex: 1;
   margin-right: 8px;
 }
 .modes {
@@ -784,6 +800,7 @@ input[type='range']:active::-webkit-slider-thumb {
   border: 7px solid #151619;
   border-bottom-width: 12px;
   border-radius: 6px;
+  margin: 1px;
   background: #000;
   box-shadow: 0 0 0 1px #33363b;
   overflow: hidden;
@@ -1254,7 +1271,7 @@ dialog .list button:hover {
   gap: 12px;
 }
 #closedLogo {
-  width: 160px;
+  width: 96px;
   margin-bottom: 12px;
   filter: grayscale(1) brightness(0.5);
 }
@@ -1288,7 +1305,7 @@ section.on > :nth-child(n + 2) {
   margin: 0 0 20px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 .chain li {
   position: relative;
@@ -1632,8 +1649,8 @@ section.on > :nth-child(n + 2) {
     height: 44px;
   }
   .mark {
-    width: 76px;
-    margin-bottom: 12px;
+    width: 36px;
+    margin-bottom: 16px;
   }
   nav {
     padding-top: 16px;

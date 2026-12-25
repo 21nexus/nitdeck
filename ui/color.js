@@ -182,12 +182,12 @@ function setupColor() {
 // --- Batteries ---
 const BATTERY_ICONS = {
   mouse:
-    '<path d="M12 2.5c-3.6 0-6 2.7-6 6.3v6.4c0 3.6 2.4 6.3 6 6.3s6-2.7 6-6.3V8.8c0-3.6-2.400-6.3-6-6.3z"/><path d="M12 6.500v4"/>',
+    '<path d="M12 2.5c-3.6 0-6 2.7-6 6.3v6.4c0 3.6 2.4 6.3 6 6.3s6-2.7 6-6.3V8.8c0-3.6-2.4-6.3-6-6.3z"/><path d="M12 6.5v4"/>',
   keyboard:
-    '<rect x="1.500" y="6" width="21" height="12" rx="1.500"/><path d="M5 10h.1M8.500 10h.1M12 10h.1M15.500 10h.1M19 10h.1M7.500 14.500h9"/>',
+    '<rect x="1.5" y="6" width="21" height="12" rx="1.5"/><path d="M5 10h.1M8.5 10h.1M12 10h.1M15.5 10h.1M19 10h.1M7.5 14.5h9"/>',
   headset:
-    '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.800" y="13.500" width="4.200" height="7" rx="1.400"/><rect x="17" y="13.500" width="4.200" height="7" rx="1.400"/>',
-  other: '<rect x="3" y="7" width="16" height="10" rx="1.500"/><path d="M21.500 10.500v3"/>',
+    '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.8" y="13.5" width="4.2" height="7" rx="1.4"/><rect x="17" y="13.5" width="4.2" height="7" rx="1.4"/>',
+  other: '<rect x="3" y="7" width="16" height="10" rx="1.5"/><path d="M21.5 10.5v3"/>',
 };
 let batteryKey = '';
 function drawBatteries() {

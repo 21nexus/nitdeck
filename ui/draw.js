@@ -187,31 +187,15 @@ function applyLUT(g, src, lut, x0, x1, q = NEUTRAL) {
 }
 
 // --- Home: the big N ---
-const cutY = x => H / 2 + 88 - (136 * (x + 40)) / (W + 80); // where the N is cut
-let bigNCache = null;
-function bigN() {
-  if (bigNCache) return bigNCache;
-  const c = makeCanvas(),
-    g = c.getContext('2d'),
-    P = new Path2D(LOGO_PATH),
-    S = 3.15;
-  for (const [upper, dx, dy] of [
-    [1, 14, -4],
-    [0, -14, 4],
-  ]) {
-    g.save();
-    g.beginPath();
-    g.moveTo(-40, cutY(-40) + (upper ? -7 : 7));
-    g.lineTo(W + 40, cutY(W + 40) + (upper ? -7 : 7));
-    g.lineTo(W + 40, upper ? -40 : H + 40);
-    g.lineTo(-40, upper ? -40 : H + 40);
-    g.clip();
-    g.setTransform(S, 0, 0, S, W / 2 - 71 * S + dx, H / 2 - 50 * S + dy);
-    g.fillStyle = upper ? '#' + accent : '#f2f4f7';
-    g.fill(P);
-    g.restore();
-  }
-  return (bigNCache = c);
+const cutY = x => H / 2 - (x - W / 2) * 0.19; // runs through the gap in the N
+function bigN(g) {
+  g.save();
+  g.translate(W / 2, H / 2);
+  g.scale(2.4, 2.4);
+  g.translate(-62.65, -50);
+  g.fillStyle = '#' + accent;
+  g.fill(new Path2D(LOGO_PATH));
+  g.restore();
 }
 function drawShowcase(g, t, bright, warm, moving) {
   g.globalAlpha = 1;
@@ -223,7 +207,6 @@ function drawShowcase(g, t, bright, warm, moving) {
       w = 14 + ((i * 37) % 70);
     slant(g, x, 0, w, H, i % 4 ? '#121316' : accentA(0.09));
   } // slanted panels drifting by
-  g.drawImage(bigN(), 0, 0);
   const p = (s * 0.22) % 1.6,
     segment = (a, b, w, c) => {
       g.strokeStyle = c;
@@ -237,7 +220,8 @@ function drawShowcase(g, t, bright, warm, moving) {
   if (p < 1) {
     const x = p * (W + 260);
     segment(Math.max(0, x - 260), Math.min(W, x), 3, '#fff');
-  } // a blade of light running through the cut
+  } // a blade of light running behind the N and through its gap
+  bigN(g);
   const b = Math.pow(0.1 + 0.9 * bright, 1 / 2.2),
     w = warm / 100;
   g.globalCompositeOperation = 'multiply';
@@ -804,16 +788,16 @@ function drawHeat(g, V) {
   g.drawImage(heatCanvas, 0, 0, W, H);
 }
 
-// --- Intro: subpixels light up, the N forms and a blade of light cuts it ---
+// --- Intro: subpixels light up and form the N, then a blade of light parts its two pieces ---
 function playIntro(done) {
-  const c = document.getElementById('acilis'),
+  const c = document.getElementById('intro'),
     r = Math.min(2, devicePixelRatio || 1),
     w = (c.width = innerWidth * r),
     h = (c.height = innerHeight * r),
     g = c.getContext('2d'),
-    P = new Path2D(LOGO_PATH),
+    [left, right] = LOGO_HALVES.map(q => new Path2D(q)),
     S = Math.min(h * 0.0042, w * 0.0036),
-    ox = w / 2 - 71 * S,
+    ox = w / 2 - 62.65 * S,
     oy = h / 2 - 50 * S,
     a = 3.1 * S,
     z = random(99),
@@ -821,15 +805,18 @@ function playIntro(done) {
   c.hidden = false;
   g.setTransform(1, 0, 0, 1, 0, 0);
   for (let y = 0; y < 100; y += 3.1)
-    for (let x = -18; x < 162; x += 3.1)
-      if (g.isPointInPath(P, x + 1.5, y + 1.6))
+    for (let x = 0; x < 126; x += 3.1) {
+      const isLeft = g.isPointInPath(left, x + 1.5, y + 1.6);
+      if (isLeft || g.isPointInPath(right, x + 1.5, y + 1.6))
         dots.push({
           x: ox + x * S,
           y: oy + y * S,
           t: 60 + (x + 18) * 2.1 + (100 - y) * 1.3 + z() * 330,
           c: ['255,40,40', '40,255,90', '70,90,255'][Math.floor(z() * 3)],
           v: y / 100,
+          way: isLeft ? -1 : 1,
         });
+    }
   let t0 = 0,
     over = false;
   const finish = () => {
@@ -858,8 +845,7 @@ function playIntro(done) {
     for (const u of dots) {
       const k = Math.min(1, Math.max(0, (s - u.t) / 260));
       if (!k) continue;
-      const upper = u.y + (u.x - w / 2) * 0.2 < h / 2 + 18 * r,
-        dx = (upper ? 1 : -1) * shift,
+      const dx = u.way * shift,
         fade = Math.max(0, 1 - open),
         l = heatColor(1 - u.v * 0.55).map(Math.round);
       polygon(
@@ -875,7 +861,8 @@ function playIntro(done) {
       g.save();
       g.setTransform(S, 0, 0, S, ox, oy);
       g.fillStyle = accentA(glow);
-      g.fill(P);
+      g.fill(left);
+      g.fill(right);
       g.restore();
     }
     if (cut) {
@@ -883,7 +870,7 @@ function playIntro(done) {
         f = g.createLinearGradient(x - w * 0.7, 0, x, 0);
       f.addColorStop(0, accentA(0));
       f.addColorStop(1, `rgba(255,255,255,${1 - open})`);
-      const yy = q => h / 2 + 18 * r - (q - w / 2) * 0.2;
+      const yy = q => h / 2 - (q - w / 2) * 0.19;
       g.strokeStyle = f;
       for (const [b, al] of [
         [14, 0.25],

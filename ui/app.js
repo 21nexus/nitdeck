@@ -885,7 +885,7 @@ function renderGames() {
         ),
       ];
       if (g.user) s.unshift(smallButton('Delete', () => api('guard', { exe: g.exe, op: 'remove' })));
-      out.push(row(g.name, g.note || g.exe, ...s));
+      out.push(row(g.name, g.exe, ...s));
     }
   }
   l.replaceChildren(
@@ -1293,7 +1293,6 @@ function renderAccent() {
   const c = S.cfg.accent;
   if (c !== accent) {
     accent = c;
-    bigNCache = null;
     document.documentElement.style.setProperty('--acc', '#' + c);
   }
   $$('#accents button').forEach(b => {
