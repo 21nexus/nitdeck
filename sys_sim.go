@@ -914,6 +914,11 @@ func callErr(d dll, name string, a ...any) (uintptr, uint32) {
 		return 1, 0
 	case "DestroyPhysicalMonitor":
 		return 1, 0
+	case "GetCurrentPackageFullName":
+		if os.Getenv("STORE") != "" {
+			return 122, 0
+		}
+		return 15700, 0
 	case "GetCapabilitiesStringLength":
 		*at[uint32](a[1]) = uint32(len(mon(num(a[0])-1000).caps) + 1)
 		return 1, 0

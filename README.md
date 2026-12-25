@@ -26,7 +26,7 @@ These were taken in test mode with a fake monitor, so some of the numbers aren't
 
 ## Download
 
-Get `Nitdeck.exe` from the [latest release](https://github.com/21nexus/nitdeck/releases/latest) and run it. It isn't signed, so Windows may show a warning the first time.
+Get `Nitdeck.exe` from the [latest release](https://github.com/21nexus/nitdeck/releases/latest) and run it. It isn't signed yet, so Windows may warn you the first time. If Smart App Control is on, Windows blocks it completely and has no option to allow a single app. Don't turn that protection off just for Nitdeck. I'm working on a signed version.
 
 You can also build it yourself with Go 1.22 or newer:
 
@@ -48,7 +48,7 @@ Night vision (F8) changes the color curve of the graphics card. Read the rules o
 
 ## What does it send over the internet?
 
-Nothing about you. At most once a day it asks GitHub if there's a new version, and you can turn that off in Settings. Your settings stay in `%APPDATA%\Nitdeck`.
+Nothing about you. At most once a day it asks GitHub if there's a new version, and you can turn that off in Settings. Your settings stay in `%APPDATA%\Nitdeck`. More in the [privacy page](PRIVACY.md).
 
 ## License
 

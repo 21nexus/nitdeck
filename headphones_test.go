@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -83,6 +84,27 @@ func TestUpdate(t *testing.T) {
 		if checkUpdate(s.URL); newVer.Load() != "" {
 			t.Error(tag, newVer.Load())
 		}
+	}
+}
+
+// In the Store version the app must not look for updates itself, and the two switches open Windows Settings.
+func TestStore(t *testing.T) {
+	reset(t, "g61")
+	state := func() string {
+		w := httptest.NewRecorder()
+		a.state(w, "")
+		return w.Body.String()
+	}
+	if s := state(); !strings.Contains(s, `"store":false`) || !strings.Contains(s, `"repo":true`) {
+		t.Error("normal version")
+	}
+	t.Setenv("STORE", "1")
+	if s := state(); !strings.Contains(s, `"store":true`) || !strings.Contains(s, `"repo":false`) {
+		t.Error("Store version")
+	}
+	updateLoop() // must return at once
+	if openKnown("startup") != nil || openKnown("colors") != nil || !slices.Contains(sim.opened, "OPEN ms-settings:startupapps") {
+		t.Error("Windows Settings", sim.opened)
 	}
 }
 

@@ -59,7 +59,7 @@ func checkUpdate(url string) error {
 	return nil
 }
 func updateLoop() {
-	if repo == "" {
+	if repo == "" || packaged() {
 		return
 	}
 	var last time.Time

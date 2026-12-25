@@ -542,6 +542,8 @@ func setUsbSuspend(off bool) error {
 var openTargets = map[string]string{
 	"apo":     "https://sourceforge.net/projects/equalizerapo/files/latest/download",
 	"sound":   "mmsys.cpl",
+	"startup": "ms-settings:startupapps",
+	"colors":  "ms-settings:colors",
 	"release": "https://github.com/" + repo + "/releases/latest",
 }
 

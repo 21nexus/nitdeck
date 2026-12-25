@@ -62,7 +62,7 @@ func (a *app) state(w http.ResponseWriter, msg string) {
 	}
 	mix := &a.cfg.Mix
 	b, err := json.Marshal(map[string]any{
-		"version": version, "newVersion": newVer.Load(), "repo": repo != "", "cfg": a.cfg, "page": page, "first": !a.greeted, "error": msg,
+		"version": version, "newVersion": newVer.Load(), "repo": repo != "" && !packaged(), "store": packaged(), "cfg": a.cfg, "page": page, "first": !a.greeted, "error": msg,
 		"monitors": mons, "selected": m.ID, "vals": a.vals, "scanning": a.scanning, "scanned": a.scanned,
 		"codes": codes, "hzWait": a.hzWait, "satWay": way,
 		"use": a.cfg.Usage[m.ID], "next": a.cfg.Snooze[m.ID], "auto": a.cfg.AutoKey, "badKeys": a.badKeys,

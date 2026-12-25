@@ -15,6 +15,12 @@ const (
 	themeKey = `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`
 )
 
+// packaged: installed from the Microsoft Store. Windows keeps the registry writes of such an app to itself, so
+// autostart and the theme can only be changed in Windows Settings, and new versions come from the Store.
+func packaged() bool {
+	n := uint32(0)
+	return call(kernel32, "GetCurrentPackageFullName", p(&n), 0) == 122 // "buffer too small" means there is a name
+}
 func autostart() bool {
 	return call(advapi32, "RegGetValueW", hkcu, wp(runKey), wp("Nitdeck"), 2, 0, 0, 0) == 0
 }
